@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="700" viewBox="0 0 1120 700" role="img" aria-label="Placeholder wireframe of the Myriad FileGuard interface">
+  <rect width="1120" height="700" fill="#0b0d12"/>
+  <rect x="0" y="0" width="1120" height="76" fill="#10131b"/>
+  <line x1="0" y1="76" x2="1120" y2="76" stroke="#292f3d"/>
+  <circle cx="42" cy="38" r="15" fill="none" stroke="#79e0c1" stroke-width="2"/>
+  <text x="68" y="34" fill="#eef1f7" font-family="Inter, sans-serif" font-size="16" font-weight="700">Myriad FileGuard</text>
+  <text x="68" y="52" fill="#9ba4b6" font-family="Inter, sans-serif" font-size="11">Local duplicate &amp; disk space analyser</text>
+  <g font-family="Inter, sans-serif" font-size="13" fill="#9ba4b6">
+    <text x="360" y="44" fill="#79e0c1" font-weight="600">Scan</text>
+    <text x="430" y="44">Duplicates</text>
+    <text x="540" y="44">Large files</text>
+    <text x="640" y="44">Storage</text>
+    <text x="720" y="44">Quarantine</text>
+    <text x="830" y="44">Settings</text>
+  </g>
+  <g fill="#151923" stroke="#292f3d">
+    <rect x="34" y="106" width="520" height="250" rx="16"/>
+    <rect x="576" y="106" width="510" height="250" rx="16"/>
+    <rect x="34" y="380" width="1052" height="150" rx="16"/>
+    <rect x="34" y="554" width="1052" height="112" rx="16"/>
+  </g>
+  <g font-family="Inter, sans-serif" fill="#9ba4b6" font-size="12">
+    <text x="58" y="140" fill="#eef1f7" font-size="15" font-weight="600">Folders to scan</text>
+    <text x="600" y="140" fill="#eef1f7" font-size="15" font-weight="600">Scan options</text>
+    <text x="58" y="414" fill="#eef1f7" font-size="15" font-weight="600">Last scan</text>
+  </g>
+  <g fill="#1b202c" stroke="#292f3d" rx="9">
+    <rect x="58" y="164" width="350" height="40" rx="9"/>
+    <rect x="418" y="164" width="60" height="40" rx="9"/>
+    <rect x="488" y="164" width="90" height="40" rx="9"/>
+    <rect x="58" y="220" width="520" height="36" rx="9"/>
+    <rect x="58" y="266" width="520" height="36" rx="9"/>
+  </g>
+  <g fill="#151923" stroke="#292f3d">
+    <rect x="600" y="164" width="150" height="40" rx="9"/>
+    <rect x="770" y="164" width="150" height="40" rx="9"/>
+  </g>
+  <g fill="#79e0c1">
+    <rect x="58" y="318" width="120" height="34" rx="9" opacity=".9"/>
+  </g>
+  <text x="70" y="340" fill="#09241d" font-family="Inter, sans-serif" font-size="12" font-weight="600">Start scan</text>
+  <g fill="#1b202c" stroke="#292f3d">
+    <rect x="58" y="434" width="240" height="74" rx="12"/>
+    <rect x="318" y="434" width="240" height="74" rx="12"/>
+    <rect x="578" y="434" width="240" height="74" rx="12"/>
+    <rect x="838" y="434" width="224" height="74" rx="12"/>
+  </g>
+  <g fill="#9ba4b6" font-family="Inter, sans-serif" font-size="10">
+    <text x="74" y="454">Scanned files</text><text x="334" y="454">Storage analysed</text>
+    <text x="594" y="454">Duplicate groups</text><text x="854" y="454">Potentially reclaimable</text>
+  </g>
+  <g fill="#eef1f7" font-family="monospace" font-size="19" font-weight="600">
+    <text x="74" y="486">12,480</text><text x="334" y="486">184.2 GB</text>
+    <text x="594" y="486">318</text><text x="854" y="486">6.4 GB</text>
+  </g>
+  <text x="58" y="588" fill="#9ba4b6" font-family="Inter, sans-serif" font-size="12">
+    Placeholder image — run the app and capture real screenshots (see docs/screenshots/README.md).
+  </text>
+  <rect x="58" y="606" width="320" height="8" rx="4" fill="#222938"/>
+  <rect x="58" y="606" width="210" height="8" rx="4" fill="#40cba5"/>
+</svg>

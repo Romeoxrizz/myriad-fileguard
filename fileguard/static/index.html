@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="dark light" />
+<title>Myriad FileGuard</title>
+<link rel="stylesheet" href="/static/styles.css" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>🛡️</text></svg>" />
+</head>
+<body data-token="__FILEGUARD_TOKEN__">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <div class="brand">
+    <svg viewBox="0 0 24 24" class="brand-mark" aria-hidden="true">
+      <path d="M12 2 4 5v6.2c0 5 3.4 9.2 8 10.8 4.6-1.6 8-5.8 8-10.8V5l-8-3Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+      <path d="M8.6 12.2l2.4 2.4 4.4-4.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <div class="brand-text">
+      <span class="brand-name">Myriad FileGuard</span>
+      <span class="brand-sub" id="brandSub">Local duplicate &amp; disk space analyser</span>
+    </div>
+  </div>
+
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button class="tab is-active" role="tab" aria-selected="true" data-tab="scan">Scan</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="duplicates">Duplicates <span class="pill" id="dupBadge" hidden>0</span></button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="large">Large files <span class="pill" id="largeBadge" hidden>0</span></button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="storage">Storage</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="quarantine">Quarantine <span class="pill" id="quarBadge" hidden>0</span></button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="settings">Settings</button>
+  </nav>
+
+  <div class="topbar-actions">
+    <button class="icon-btn" id="themeBtn" title="Toggle light / dark theme" aria-label="Toggle theme">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+    </button>
+    <button class="icon-btn" id="helpBtn" title="Keyboard shortcuts" aria-label="Keyboard shortcuts">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .9-1 1.6v.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="17" r="1.1" fill="currentColor"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ============================ SCAN ============================ -->
+  <section class="panel is-active" id="panel-scan" role="tabpanel" aria-label="Scan">
+    <div class="grid-scan">
+      <div class="card">
+        <div class="card-head">
+          <h2>Folders to scan</h2>
+          <p class="muted">Nothing leaves this computer. FileGuard only reads file names, sizes and contents for hashing.</p>
+        </div>
+
+        <form id="addFolderForm" class="add-folder" autocomplete="off">
+          <label class="sr-only" for="folderInput">Folder path</label>
+          <input id="folderInput" name="folder" type="text" placeholder="/home/you/Downloads  or  C:\Users\you\Downloads" spellcheck="false" />
+          <button class="btn ghost" type="submit">Add</button>
+          <button class="btn subtle" type="button" id="browseBtn">Browse…</button>
+        </form>
+        <p class="field-error" id="folderError" role="alert" hidden></p>
+
+        <ul class="chips" id="rootChips" aria-label="Selected folders"></ul>
+        <p class="empty-inline" id="rootsEmpty">No folders selected yet. Add one above, or pick a suggestion below.</p>
+
+        <div class="suggestions" id="suggestions" hidden>
+          <span class="mini-label">Quick add</span>
+          <div class="chip-row" id="suggestionRow"></div>
+        </div>
+
+        <div class="suggestions" id="recentWrap" hidden>
+          <span class="mini-label">Recent</span>
+          <div class="chip-row" id="recentRow"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Scan options</h2>
+          <p class="muted">Defaults are sensible. Duplicate detection always confirms with SHA-256 unless you turn that off.</p>
+        </div>
+
+        <div class="options">
+          <div class="field">
+            <label for="thresholdInput">Large file threshold (MB)</label>
+            <input id="thresholdInput" type="number" min="1" max="1048576" step="1" value="50" inputmode="numeric" />
+            <p class="hint">Files at or above this size are listed under Large files.</p>
+          </div>
+          <div class="field">
+            <label for="minSizeInput">Ignore files smaller than (KB)</label>
+            <input id="minSizeInput" type="number" min="0" max="10485760" step="1" value="1" inputmode="numeric" />
+            <p class="hint">Small config files rarely matter for disk space.</p>
+          </div>
+          <label class="switch-row">
+            <input type="checkbox" id="optHidden" />
+            <span><strong>Include hidden files</strong><em>Names starting with a dot, plus hidden Windows files.</em></span>
+          </label>
+          <label class="switch-row">
+            <input type="checkbox" id="optVerify" checked />
+            <span><strong>Verify duplicates with full SHA-256</strong><em>Slower, but guarantees identical contents.</em></span>
+          </label>
+          <label class="switch-row">
+            <input type="checkbox" id="optSymlinks" />
+            <span><strong>Follow symbolic links</strong><em>Off by default to avoid loops and duplicate paths.</em></span>
+          </label>
+        </div>
+
+        <div class="actions">
+          <button class="btn primary" id="startScanBtn" type="button">Start scan</button>
+          <button class="btn subtle" id="cancelScanBtn" type="button" hidden>Cancel scan</button>
+        </div>
+        <p class="hint" id="scanHint">Tip: start with your Downloads folder. Large drives can take a few minutes.</p>
+      </div>
+    </div>
+
+    <div class="card progress-card" id="progressCard" hidden>
+      <div class="progress-head">
+        <div>
+          <h2 id="progressTitle">Scanning…</h2>
+          <p class="muted" id="progressMessage">Starting</p>
+        </div>
+        <div class="progress-pct" id="progressPct">0%</div>
+      </div>
+      <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBar">
+        <div class="bar-fill" id="progressFill"></div>
+      </div>
+      <dl class="stat-grid" id="progressStats"></dl>
+      <p class="pathline mono" id="progressCurrent"></p>
+    </div>
+
+    <div class="card" id="summaryCard" hidden>
+      <div class="card-head row">
+        <div>
+          <h2>Last scan</h2>
+          <p class="muted" id="summaryMeta"></p>
+        </div>
+        <div class="btn-row">
+          <button class="btn subtle" id="exportJsonBtn" type="button">Export JSON</button>
+          <button class="btn subtle" id="exportCsvBtn" type="button">Export CSV</button>
+          <button class="btn subtle" id="exportMdBtn" type="button">Export Markdown</button>
+        </div>
+      </div>
+      <div class="kpis" id="kpis"></div>
+      <div class="callout" id="dupHint" hidden>
+        <strong id="dupHintTitle"></strong>
+        <span id="dupHintBody"></span>
+        <button class="btn small" id="goDuplicates" type="button">Review duplicates</button>
+      </div>
+      <div class="callout warn" id="skippedNote" hidden></div>
+    </div>
+  </section>
+
+  <!-- ========================== DUPLICATES ======================== -->
+  <section class="panel" id="panel-duplicates" role="tabpanel" aria-label="Duplicates">
+    <div class="card">
+      <div class="card-head row">
+        <div>
+          <h2>Duplicate groups</h2>
+          <p class="muted">Identical contents, confirmed by SHA-256. Keep at least one copy before removing anything.</p>
+        </div>
+        <div class="btn-row">
+          <button class="btn subtle small" id="selectSafeBtn" type="button">Select all extra copies</button>
+          <button class="btn subtle small" id="clearSelectionBtn" type="button">Clear selection</button>
+        </div>
+      </div>
+      <div class="selection-bar" id="dupSelectionBar" hidden>
+        <span id="dupSelectionText"></span>
+        <button class="btn danger small" id="dupDeleteBtn" type="button">Review removal…</button>
+      </div>
+      <div id="dupList" class="dup-list"></div>
+      <div class="empty" id="dupEmpty">
+        <div class="empty-icon" aria-hidden="true">🧬</div>
+        <h3>No duplicate results yet</h3>
+        <p>Run a scan on a folder and any byte-identical files will show up here, grouped with the space you could reclaim.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================== LARGE ============================ -->
+  <section class="panel" id="panel-large" role="tabpanel" aria-label="Large files">
+    <div class="card">
+      <div class="card-head row">
+        <div>
+          <h2>Large files</h2>
+          <p class="muted" id="largeMeta">Files above the threshold, biggest first.</p>
+        </div>
+        <label class="search">
+          <span class="sr-only">Filter large files</span>
+          <input type="search" id="largeSearch" placeholder="Filter by name or path" />
+        </label>
+      </div>
+      <div class="selection-bar" id="largeSelectionBar" hidden>
+        <span id="largeSelectionText"></span>
+        <button class="btn danger small" id="largeDeleteBtn" type="button">Review removal…</button>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table" id="largeTable">
+          <thead>
+            <tr><th class="col-check"><input type="checkbox" id="largeSelectAll" aria-label="Select all large files" /></th><th>Name</th><th>Type</th><th class="num">Size</th><th>Modified</th><th>Folder</th><th></th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="empty" id="largeEmpty">
+        <div class="empty-icon" aria-hidden="true">🗂️</div>
+        <h3>Nothing here yet</h3>
+        <p>After a scan, the heaviest files appear first. Lower the threshold in Scan options if you want a longer list.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================== STORAGE =========================== -->
+  <section class="panel" id="panel-storage" role="tabpanel" aria-label="Storage">
+    <div class="grid-two">
+      <div class="card">
+        <div class="card-head"><h2>By file type</h2><p class="muted">Where the bytes actually are.</p></div>
+        <div id="categoryChart" class="chart"></div>
+        <div class="empty small" id="categoryEmpty"><p>Run a scan to see the breakdown.</p></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>By folder</h2><p class="muted">Totals per scanned root.</p></div>
+        <div id="rootChart" class="chart"></div>
+        <div class="empty small" id="rootEmpty"><p>Run a scan to see the breakdown.</p></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head row">
+        <div><h2>All scanned files</h2><p class="muted" id="filesMeta">Browse, filter and inspect individual files.</p></div>
+        <div class="btn-row">
+          <label class="search">
+            <span class="sr-only">Search files</span>
+            <input type="search" id="filesSearch" placeholder="Search name or path" />
+          </label>
+          <label class="select-inline">
+            <span class="sr-only">Sort files</span>
+            <select id="filesSort">
+              <option value="size">Largest first</option>
+              <option value="name">Name A→Z</option>
+              <option value="date">Newest first</option>
+              <option value="type">By type</option>
+            </select>
+          </label>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table" id="filesTable">
+          <thead><tr><th class="col-check"><span class="sr-only">Select</span></th><th>Name</th><th>Type</th><th class="num">Size</th><th>Modified</th><th>Folder</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="empty" id="filesEmpty"><div class="empty-icon" aria-hidden="true">📁</div><h3>No files to list</h3><p>Run a scan to populate this table.</p></div>
+      <div class="pager" id="filesPager" hidden>
+        <button class="btn subtle small" id="filesPrev" type="button">Previous</button>
+        <span class="mono" id="filesPageLabel"></span>
+        <button class="btn subtle small" id="filesNext" type="button">Next</button>
+      </div>
+      <div class="selection-bar" id="filesSelectionBar" hidden>
+        <span id="filesSelectionText"></span>
+        <button class="btn danger small" id="filesDeleteBtn" type="button">Review removal…</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================== QUARANTINE ========================== -->
+  <section class="panel" id="panel-quarantine" role="tabpanel" aria-label="Quarantine">
+    <div class="card">
+      <div class="card-head row">
+        <div>
+          <h2>Quarantine</h2>
+          <p class="muted">Removed files are moved here, not erased. Restore them any time, or purge a batch to reclaim the space for good.</p>
+        </div>
+        <div class="btn-row">
+          <button class="btn subtle small" id="quarRefresh" type="button">Refresh</button>
+          <button class="btn danger small" id="quarPurgeAll" type="button">Purge all…</button>
+        </div>
+      </div>
+      <p class="mono pathline" id="quarRoot"></p>
+      <div id="quarList" class="batch-list"></div>
+      <div class="empty" id="quarEmpty">
+        <div class="empty-icon" aria-hidden="true">🧺</div>
+        <h3>Quarantine is empty</h3>
+        <p>When you remove files they land here first, so nothing is lost by accident.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================== SETTINGS ========================== -->
+  <section class="panel" id="panel-settings" role="tabpanel" aria-label="Settings">
+    <div class="grid-two">
+      <div class="card">
+        <div class="card-head"><h2>Appearance</h2><p class="muted">Stored locally in your user data folder.</p></div>
+        <div class="field">
+          <label for="themeSelect">Theme</label>
+          <select id="themeSelect">
+            <option value="system">Match system</option>
+            <option value="dark">Dark</option>
+            <option value="light">Light</option>
+          </select>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>About</h2></div>
+        <dl class="info-list" id="aboutList"></dl>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Scan defaults</h2><p class="muted">Used when you start a scan without changing the options above.</p></div>
+      <div class="options">
+        <div class="field">
+          <label for="settingsThreshold">Large file threshold (MB)</label>
+          <input id="settingsThreshold" type="number" min="1" max="1048576" step="1" />
+        </div>
+        <div class="field">
+          <label for="settingsExcluded">Extra excluded folder names</label>
+          <input id="settingsExcluded" type="text" placeholder="e.g. Backup, SteamLibrary" />
+          <p class="hint">Comma separated. Matching folder names are skipped wherever they appear.</p>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn primary" id="saveSettingsBtn" type="button">Save settings</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- =========================== MODALS ============================= -->
+<div class="modal-backdrop" id="browseModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="browseTitle">
+    <div class="modal-head">
+      <h3 id="browseTitle">Choose a folder</h3>
+      <button class="icon-btn" data-close-modal aria-label="Close">✕</button>
+    </div>
+    <p class="mono pathline" id="browsePath"></p>
+    <div class="modal-body">
+      <div class="browse-list" id="browseList"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn subtle" id="browseUp" type="button">Up</button>
+      <button class="btn subtle" id="browseHome" type="button">Home</button>
+      <div class="spacer"></div>
+      <button class="btn" data-close-modal type="button">Cancel</button>
+      <button class="btn primary" id="browseSelect" type="button">Use this folder</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="confirmModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-head">
+      <h3 id="confirmTitle">Confirm removal</h3>
+      <button class="icon-btn" data-close-modal aria-label="Close">✕</button>
+    </div>
+    <div class="modal-body">
+      <p id="confirmIntro"></p>
+      <ul class="confirm-files" id="confirmFiles"></ul>
+      <p class="hint" id="confirmMore"></p>
+      <div class="callout" id="confirmRejected" hidden></div>
+      <label class="switch-row confirm-check">
+        <input type="checkbox" id="confirmCheck" />
+        <span><strong>I understand these files will be moved to quarantine</strong><em>They can be restored from the Quarantine tab. Nothing is erased permanently.</em></span>
+      </label>
+    </div>
+    <div class="modal-foot">
+      <div class="spacer"></div>
+      <button class="btn" data-close-modal type="button">Cancel</button>
+      <button class="btn danger" id="confirmDo" type="button" disabled>Move to quarantine</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="detailsModal" hidden>
+  <div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="detailsTitle">
+    <div class="modal-head">
+      <h3 id="detailsTitle">File details</h3>
+      <button class="icon-btn" data-close-modal aria-label="Close">✕</button>
+    </div>
+    <div class="modal-body" id="detailsBody"></div>
+    <div class="modal-foot">
+      <button class="btn subtle" id="detailsReveal" type="button">Open file location</button>
+      <div class="spacer"></div>
+      <button class="btn" data-close-modal type="button">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="shortcutsModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="shortcutsTitle">
+    <div class="modal-head"><h3 id="shortcutsTitle">Keyboard shortcuts</h3><button class="icon-btn" data-close-modal aria-label="Close">✕</button></div>
+    <div class="modal-body">
+      <dl class="info-list">
+        <dt><kbd>1</kbd>–<kbd>6</kbd></dt><dd>Switch section</dd>
+        <dt><kbd>/</kbd></dt><dd>Focus the current search field</dd>
+        <dt><kbd>S</kbd></dt><dd>Start a scan</dd>
+        <dt><kbd>Esc</kbd></dt><dd>Close dialog</dd>
+      </dl>
+    </div>
+    <div class="modal-foot"><div class="spacer"></div><button class="btn" data-close-modal type="button">Close</button></div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>

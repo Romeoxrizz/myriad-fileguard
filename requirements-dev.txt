@@ -1,0 +1,2 @@
+# Development / test dependencies only. The application itself needs none.
+pytest>=8.0

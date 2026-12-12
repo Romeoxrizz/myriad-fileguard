@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "myriad-fileguard"
+version = "1.0.0"
+description = "Offline-first duplicate file and disk space analyser"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+authors = [{ name = "Myriad FileGuard contributors" }]
+keywords = ["duplicate-files", "disk-space", "sha256", "local-first", "file-management"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Web Environment",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Desktop Environment",
+  "Topic :: System :: Filesystems",
+]
+dependencies = []
+
+[project.scripts]
+myriad-fileguard = "fileguard.cli:main"
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.packages.find]
+include = ["fileguard*"]
+
+[tool.setuptools.package-data]
+fileguard = ["static/*.html", "static/*.css", "static/*.js"]
